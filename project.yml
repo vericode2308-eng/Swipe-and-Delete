@@ -51,6 +51,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vericodestudio.lighter.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Lighter:
     build: { targets: { Lighter: all } }

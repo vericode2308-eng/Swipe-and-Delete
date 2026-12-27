@@ -512,3 +512,8 @@ Quick clean-up panel capped at 560 pt. Re-checked on an iPhone SE (3rd gen) simu
 - **Settings seen:** Family Sharing is ON for Lighter Pro (cannot be turned off); the earlier answers file recommended off, now corrected. Paid Apps agreement, bank account and tax form were Active.
 - **Verified:** the submission page shows both items Waiting for Review.
 - **Not verified:** which trader/non-trader answer was given; whether the release option was set to Manual (it was Automatic on the version page when last seen); whether the listing, screenshots and privacy answers match the answers file; no purchase, Restore or VoiceOver test on a device; the open device checks in `RELEASE_CHECKLIST.md`.
+
+## Change 45 — In-app privacy copy synced; app test target builds again
+- **What:** copied `legal/PRIVACY_POLICY.md` over the bundled copy in `SwipeFeatures/Legal/` (the Change 41 wording had not been copied, so `LegalTests` failed). Added `GENERATE_INFOPLIST_FILE: YES` to the `LighterTests` target in `project.yml` and regenerated with XcodeGen. No version or build number change.
+- **Verified:** `swift test` in SwipeFeatures, 52 tests passed; `xcodebuild test` for the Lighter scheme on an iPhone 18 Pro simulator (iOS 27.2) succeeded.
+- **Not verified:** Settings and the reader were not opened in the simulator; no physical device. The policy mentions a "Rate on the App Store" row, but `LighterApp.swift` passes no App Store URL, so that row is not shown (owner to decide: add the URL or drop the sentence).
