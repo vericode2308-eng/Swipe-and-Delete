@@ -71,4 +71,61 @@ struct DeleteFlowTests {
         await m.confirmDelete()
         #expect(lib.deleteRequests.count == 1 && m.freeRemaining == nil)
     }
+
+    // Done screen counts: reviewed == kept + deleted.
+
+    /// Opens the album without swiping; the test makes its own decisions.
+    func fresh(used: Int = 0) async -> (AppModel, FakePhotoLibrary, SwipeSession) {
+        let (m, lib, _) = await setup(marks: [], used: used)
+        await m.open(album)
+        return (m, lib, m.session!)
+    }
+    func expectCounts(_ m: AppModel, reviewed: Int, kept: Int, deleted: Int,
+                      sourceLocation: SourceLocation = #_sourceLocation) {
+        let s = m.summary
+        #expect(s?.reviewed == reviewed && s?.kept == kept && s?.deleted == deleted, sourceLocation: sourceLocation)
+        #expect(s.map { $0.reviewed == $0.kept + $0.deleted } == true, sourceLocation: sourceLocation)
+    }
+    @Test func selectOnlyDeleteCountsThePicks() async {
+        let (m, _, s) = await fresh()
+        s.mark("2"); s.mark("5")
+        await m.confirmDelete()
+        expectCounts(m, reviewed: 2, kept: 0, deleted: 2)
+    }
+    @Test func swipeThenSelectDoesNotDoubleCount() async {
+        let (m, _, s) = await fresh()
+        s.delete(); s.keep()
+        for id in ["1", "2", "4"] { s.mark(id) }
+        await m.confirmDelete()
+        expectCounts(m, reviewed: 3, kept: 0, deleted: 3)
+    }
+    @Test func unmarkAtReviewAfterSelectCountsAsKept() async {
+        let (m, _, s) = await fresh()
+        s.mark("2"); s.mark("3"); s.mark("4")
+        s.unmark("3")
+        await m.confirmDelete()
+        expectCounts(m, reviewed: 3, kept: 1, deleted: 2)
+    }
+    @Test func undoneSwipeDeleteIsNotCounted() async {
+        let (m, _, s) = await fresh()
+        s.delete(); s.delete(); s.undo()
+        await m.confirmDelete()
+        expectCounts(m, reviewed: 1, kept: 0, deleted: 1)
+    }
+    @Test func freeLimitLeftoversCountAsKept() async {
+        let (m, _, s) = await fresh(used: 48)
+        s.mark("1"); s.mark("2"); s.mark("3")
+        await m.confirmDelete(dropOverflow: true)
+        expectCounts(m, reviewed: 3, kept: 1, deleted: 2)
+    }
+    @Test func missingPhotoStaysUncountedAfterACancelledDelete() async {
+        let (m, lib, s) = await fresh()
+        s.mark("1"); s.mark("2"); s.mark("3")
+        lib.remove("2")
+        lib.setDelete(.success(.cancelled))
+        await m.confirmDelete()
+        lib.setDelete(.success(.deleted))
+        await m.confirmDelete()
+        expectCounts(m, reviewed: 2, kept: 0, deleted: 2)
+    }
 }

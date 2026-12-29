@@ -36,3 +36,6 @@ Naming: `<NN>-<screen>-<state>-<light|dark>.png`
 
 Still to recapture: Settings top (cleared-so-far card) in both looks, the in-app legal reader, swipe end card, video card (removed as outdated; need a Done state and a video in the simulator library). Note: the photos in the simulator library include earlier app screenshots, so the card inside the ring shows a nested app screen.
 | 05-paywall-dark.png | Paywall (76 marked, 50 free left), HEAD 730b5d6 Debug build via simctl; price "$4.99" came from StoreKit | 2026-11-24 | iPhone 17 simulator (1206x2622, RGB, no alpha) |
+| 03-swipe-discard-dialog-light.png | Swipe back arrow with 2 marks: discard dialog, Change 46 working tree (8402887 + fix) | 2026-12-29 | iPhone 17 simulator |
+| 06-done-light.png | Done after deleting 1 sample item (1 reviewed, 0 kept), light look, Change 46 working tree (8402887 + fixes) | 2026-12-29 | iPhone 17 simulator |
+| 06-done-dark.png | Done after deleting 1 sample item (1 reviewed, 0 kept), dark look, Change 46 working tree (8402887 + fixes) | 2026-12-29 | iPhone 17 simulator |

@@ -372,6 +372,7 @@ Working branch: `claude/sweet-gauss-20esu8`
 | M-14 | 2026-11-18 | Card drag gesture never fired (no commit) while buttons worked | Claude (simulator test) | Gesture moved to the carousel container | Drive every gesture in the simulator before calling it done; a button working proves nothing about the drag |
 
 | M-15 | 2026-11-18 | Plan for Stage 6 UI test assumed the simulator was mine alone; another app (COLREGs) kept coming to the front during the iOS prompt | Claude (simulator test) | Reported the gap instead of claiming it | Use a dedicated simulator for destructive tests |
+| M-16 | 2026-12-29 | Two bugs present in the 1.0.0 code: the back arrow dropped marks without asking (only the album chips asked), and the Done counts ignored Select mode, so it could say 0 reviewed after deleting | Claude | Change 46 | When a second way to leave or to mark is added, check every guard and counter that assumed the first |
 
 ## Owner decisions
 See the decision log in `APP_PLAN.md` (D-01 onwards).
@@ -517,3 +518,17 @@ Quick clean-up panel capped at 560 pt. Re-checked on an iPhone SE (3rd gen) simu
 - **What:** copied `legal/PRIVACY_POLICY.md` over the bundled copy in `SwipeFeatures/Legal/` (the Change 41 wording had not been copied, so `LegalTests` failed). Added `GENERATE_INFOPLIST_FILE: YES` to the `LighterTests` target in `project.yml` and regenerated with XcodeGen. No version or build number change.
 - **Verified:** `swift test` in SwipeFeatures, 52 tests passed; `xcodebuild test` for the Lighter scheme on an iPhone 18 Pro simulator (iOS 27.2) succeeded.
 - **Not verified:** Settings and the reader were not opened in the simulator; no physical device. The policy mentions a "Rate on the App Store" row, but `LighterApp.swift` passes no App Store URL, so that row is not shown (owner to decide: add the URL or drop the sentence).
+
+## Change 46 — Back arrow asks before dropping marks; Done counts include Select picks
+- **What:** (1) Swipe's back arrow now asks "Discard 1 mark?" / "Discard N marks?" when photos are marked; with none it leaves at once. One dialog serves it and the album chips. (2) Done now shows reviewed = distinct photos swiped past or marked through Select/Review, less marked photos found to be gone at delete time; kept = reviewed − deleted. Branch `fix/back-arrow-and-done-counts`.
+- **Why:** marks were lost silently, and a Select-only delete showed "0 reviewed, 0 kept".
+- **Files:** `SwipeView.swift`, `AppModel.swift`, `SwipeSession.swift`, `SwipeSessionTests.swift`, `DeleteFlowTests.swift`, `DoneView.swift`; screenshots `03-swipe-discard-dialog-light.png`, `06-done-light.png`, `06-done-dark.png`.
+- **Verified:** `swift test` — SwipeCore 60 tests passed, SwipeFeatures 58 tests passed. Debug build on an iPhone 17 simulator (iOS 27.2): back with no marks left at once; with marks the dialog appeared (1 and 2 marks worded correctly); tapping outside kept the mark; "Discard marks" left; on the album chips (after adding a test video), tapping outside kept the mark and album, and "Discard marks" switched to Videos rather than returning to Albums; a Select-only delete of 2 sample photos showed 2 reviewed, 0 kept, 2 deleted.
+- **Not verified:** no physical device, dark mode not checked for the back-arrow dialog, no large Dynamic Type or VoiceOver; swipe + Select mixes, Review unmarks, undo and the free limit are covered by unit tests only.
+- **Open:** on iOS 27 the dialog is a popover that hides the "Keep swiping" cancel button (tap outside keeps the marks). Kept photos removed elsewhere during a session are still counted.
+
+**Also in Change 46: Done ring centre.** The disc inside the Done ring was black in light mode (white in dark), hiding the size cleared. Cause: `disc(_:_:)` in `DoneView.swift` used a bare `Circle()`, which SwiftUI fills with the foreground colour; `.glass(in:)` draws behind the view, so the fill covered the material. Fix: `Circle().fill(.clear)` before `.glass`. No other `glass(in:)` use applies it to a bare shape.
+
+**Verified:** SwipeFeatures `swift test` (58 tests) passed; app built; on the iPhone 17 simulator the size reads clearly in light and dark (`-settings.appearance`), see `media/screenshots/06-done-light.png` and `06-done-dark.png`.
+
+**Not verified:** physical device, Reduce Transparency, large Dynamic Type, VoiceOver.

@@ -381,7 +381,7 @@ public final class AppModel {
         defer { isDeleting = false }
         let marked = session.marked
         let present = await library.existing(marked)
-        session.unmark(marked.filter { !present.contains($0) })
+        session.removeMissing(marked.filter { !present.contains($0) })
         if !dropOverflow, policy.needsPaywall(marked: present.count, now: now()) {
             presentPaywall()
             return
@@ -413,8 +413,8 @@ public final class AppModel {
                 lifetime.record(deleted: ids.count, bytes: bytes)
                 statsStore.save(lifetime)
                 summary = DeletionSummary(albumTitle: session.album.title,
-                                          reviewed: min(session.index, session.assets.count),
-                                          kept: session.keptCount, deleted: ids.count,
+                                          reviewed: session.reviewedCount,
+                                          kept: session.reviewedCount - ids.count, deleted: ids.count,
                                           freedBytes: bytes, thumbnails: shots)
                 reviewing = false
                 if dropOverflow { session.unmark(Array(present.dropFirst(ids.count))) }

@@ -68,3 +68,40 @@ struct ReviewMarkTests {
         #expect(s.marked == ["3"])
     }
 }
+
+@MainActor
+struct ReviewedCountTests {
+    func make() -> SwipeSession {
+        SwipeSession(album: Album(id: "a", title: "A", count: 4), assets: ["1", "2", "3", "4"].map { Asset(id: $0) })
+    }
+
+    @Test func selectOnlyPicksCount() {
+        let s = make()
+        s.mark("2"); s.mark("4"); s.mark("zzz")
+        #expect(s.reviewedCount == 2)
+    }
+    @Test func swipeThenSelectCountsEachPhotoOnce() {
+        let s = make()
+        s.delete(); s.keep()
+        s.mark("1"); s.mark("2"); s.mark("3")
+        #expect(s.reviewedCount == 3)
+    }
+    @Test func unmarkingAPickStillCountsIt() {
+        let s = make()
+        s.mark("3"); s.unmark("3")
+        #expect(s.reviewedCount == 1)
+    }
+    @Test func undoUncountsASwipe() {
+        let s = make()
+        s.keep(); s.delete()
+        s.mark("2")            // Select re-applying an existing mark is not a new pick
+        s.undo()
+        #expect(s.reviewedCount == 1)
+    }
+    @Test func missingPhotosAreNotCounted() {
+        let s = make()
+        s.delete(); s.mark("3")
+        s.removeMissing(["1", "3"])
+        #expect(s.reviewedCount == 0 && s.marked.isEmpty)
+    }
+}

@@ -10,6 +10,10 @@ public final class SwipeSession {
     /// Ordered, unique ids marked for deletion.
     public private(set) var marked: [String] = []
     private var history: [Decision] = []
+    /// Photos ever marked through `mark(_:)` (Select picks, Review re-marks).
+    private var picked: Set<String> = []
+    /// Marked photos later found to no longer exist.
+    private var missing: Set<String> = []
 
     /// Duplicate sets in play order; empty outside the Duplicates filter.
     public let sets: [[String]]
@@ -46,6 +50,12 @@ public final class SwipeSession {
     public var keptCount: Int { history.filter { $0 == .keep }.count }
     public var canUndo: Bool { !history.isEmpty }
 
+    /// Distinct photos decided on: those swiped past plus those picked, less any
+    /// that turned out to be gone. Done shows kept = this minus deleted.
+    public var reviewedCount: Int {
+        picked.union(assets.prefix(index).map(\.id)).subtracting(missing).count
+    }
+
     public func keep() {
         guard !isFinished else { return }
         history.append(.keep)
@@ -77,11 +87,18 @@ public final class SwipeSession {
         let order = Dictionary(uniqueKeysWithValues: assets.enumerated().map { ($1.id, $0) })
         let pos = marked.firstIndex { (order[$0] ?? 0) > at } ?? marked.endIndex
         marked.insert(id, at: pos)
+        picked.insert(id)
     }
 
-    /// Drops marks for photos that no longer exist.
+    /// Drops several marks at once.
     public func unmark(_ ids: [String]) {
         let drop = Set(ids)
         marked.removeAll { drop.contains($0) }
+    }
+
+    /// Drops marks for photos that no longer exist and stops counting them.
+    public func removeMissing(_ ids: [String]) {
+        missing.formUnion(ids)
+        unmark(ids)
     }
 }

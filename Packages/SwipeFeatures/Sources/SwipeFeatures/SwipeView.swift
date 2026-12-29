@@ -17,6 +17,7 @@ public struct SwipeView: View {
     @State private var busy = false
     @State private var commitTick = 0
     @State private var pendingAlbum: Album?
+    @State private var confirmingLeave = false
     @State private var viewing: Asset?
     @State private var holdingLive = false
     @State private var stripID: String?
@@ -43,14 +44,18 @@ public struct SwipeView: View {
             .onChange(of: session.index) { prefetch(); holdingLive = false }
             .mediaCover(item: $viewing, model: model)
             .onAppear { prefetch() }
-            .confirmationDialog("Discard \(session.marked.count) marks?", isPresented: Binding(
-                get: { pendingAlbum != nil }, set: { if !$0 { pendingAlbum = nil } }),
+            // One dialog for both ways of losing marks: switching album and going back.
+            .confirmationDialog(session.marked.count == 1 ? "Discard 1 mark?" : "Discard \(session.marked.count) marks?",
+                isPresented: Binding(
+                    get: { pendingAlbum != nil || confirmingLeave },
+                    set: { if !$0 { pendingAlbum = nil; confirmingLeave = false } }),
                 titleVisibility: .visible) {
                 Button("Discard marks", role: .destructive) {
                     if let a = pendingAlbum { Task { await model.open(a) } }
-                    pendingAlbum = nil
+                    else { model.closeAlbum() }
+                    pendingAlbum = nil; confirmingLeave = false
                 }
-                Button("Keep swiping", role: .cancel) { pendingAlbum = nil }
+                Button("Keep swiping", role: .cancel) { pendingAlbum = nil; confirmingLeave = false }
             }
     }
 
@@ -87,7 +92,9 @@ public struct SwipeView: View {
     // MARK: Top bar and chips
 
     private func topBar(_ t: Theme) -> some View {
-        let back = Button { model.closeAlbum() } label: {
+        let back = Button {
+            if session.marked.isEmpty { model.closeAlbum() } else { confirmingLeave = true }
+        } label: {
             Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color(hex: t.text)).frame(width: 44, height: 44)
                 .glass(in: Circle())

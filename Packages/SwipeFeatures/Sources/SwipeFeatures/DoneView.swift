@@ -76,7 +76,7 @@ public struct DoneView: View {
         let scale = pop == 0 ? 0 : 1 + 0.25 * sin(pop * .pi) * (1 - pop) * 2   // overshoot, settles at 1
         return ZStack {
             Circle().fill(Color(hex: Theme.sage, opacity: 0.25 * pop)).blur(radius: 28).frame(width: 240, height: 240)
-            Circle().glass(in: Circle()).frame(width: 190, height: 190)
+            Circle().fill(.clear).glass(in: Circle()).frame(width: 190, height: 190)   // a bare Circle() paints black or white over the glass
             Circle().stroke(Color(hex: t.text, opacity: 0.12), lineWidth: 8).frame(width: 190, height: 190)
             Circle().trim(from: 0, to: p)
                 .stroke(AngularGradient(colors: [Color(hex: t.text, opacity: 0.55), Color(hex: Theme.sage), Color(hex: Theme.blush)],
