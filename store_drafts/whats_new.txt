@@ -1,0 +1,3 @@
+• Going back while photos are marked now asks before your marks are discarded.
+• The Done screen counts now include photos you picked with Select.
+• The size cleared is now easy to read on the Done screen.

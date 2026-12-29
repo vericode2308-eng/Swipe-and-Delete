@@ -537,3 +537,8 @@ Quick clean-up panel capped at 560 pt. Re-checked on an iPhone SE (3rd gen) simu
 - **What:** `project.yml` `MARKETING_VERSION` 1.0.0 → 1.0.1, `CURRENT_PROJECT_VERSION` 1 → 2. Contains the Change 46 fixes (commit 529335d). Uploaded on 2026-12-29 with `xcodebuild -exportArchive` (app-store-connect, automatic signing) as requested by the owner. Nothing submitted for review.
 - **Verified:** `swift test` SwipeCore (60) and SwipeFeatures (58) passed; Lighter `xcodebuild test` succeeded; Release archive succeeded and reports 1.0.1 (2), `com.vericodestudio.lighter`, team P3DGPMF7LD; Release sets no `DEBUG` compilation condition, so the `-debug.pro` override is compiled out; the export reported "Upload succeeded" (package processing).
 - **Not verified:** processing has not been confirmed finished; TestFlight status; no tester or physical device has run this build; no purchase or Restore test; no 1.0.1 version page, release notes or review submission.
+
+## Change 48 — 1.0.1 (2) submitted for App Review
+- **What:** created iOS version 1.0.1 in App Store Connect, added "What's New" (`store_drafts/whats_new.txt`), attached build 2 and submitted it on 2026-12-29, as requested by the owner. Listing text, screenshots and review notes carried over unchanged. Release setting carried over: release automatically after approval, to all users at once, rating kept.
+- **Verified:** App Store Connect showed "1 Item Submitted" and version 1.0.1 "Waiting for Review". Build 2 was selectable, so its processing had finished.
+- **Not verified:** review outcome; no tester or physical device has run this build; no purchase or Restore test.
