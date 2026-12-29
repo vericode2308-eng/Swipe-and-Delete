@@ -532,3 +532,8 @@ Quick clean-up panel capped at 560 pt. Re-checked on an iPhone SE (3rd gen) simu
 **Verified:** SwipeFeatures `swift test` (58 tests) passed; app built; on the iPhone 17 simulator the size reads clearly in light and dark (`-settings.appearance`), see `media/screenshots/06-done-light.png` and `06-done-dark.png`.
 
 **Not verified:** physical device, Reduce Transparency, large Dynamic Type, VoiceOver.
+
+## Change 47 — Build 1.0.1 (2) uploaded to App Store Connect
+- **What:** `project.yml` `MARKETING_VERSION` 1.0.0 → 1.0.1, `CURRENT_PROJECT_VERSION` 1 → 2. Contains the Change 46 fixes (commit 529335d). Uploaded on 2026-12-29 with `xcodebuild -exportArchive` (app-store-connect, automatic signing) as requested by the owner. Nothing submitted for review.
+- **Verified:** `swift test` SwipeCore (60) and SwipeFeatures (58) passed; Lighter `xcodebuild test` succeeded; Release archive succeeded and reports 1.0.1 (2), `com.vericodestudio.lighter`, team P3DGPMF7LD; Release sets no `DEBUG` compilation condition, so the `-debug.pro` override is compiled out; the export reported "Upload succeeded" (package processing).
+- **Not verified:** processing has not been confirmed finished; TestFlight status; no tester or physical device has run this build; no purchase or Restore test; no 1.0.1 version page, release notes or review submission.
